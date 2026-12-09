@@ -1,5 +1,6 @@
 package br.com.senaisp.bauru.prjCtrlFinanceiro.security;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
@@ -23,6 +24,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+	@Value("${app.cors.allowed-origins}")
+	private String allowedOrigins;
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http)
@@ -44,9 +47,11 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of(
-            "http://localhost:4200"
-        ));
+        cors.setAllowedOrigins(
+        		Arrays.stream(allowedOrigins.split(","))
+        		.map(String::trim)
+        		.toList()
+        );
         cors.setAllowedMethods(List.of(
             "GET", "POST", "PUT", "PATCH",
             "DELETE", "OPTIONS"
